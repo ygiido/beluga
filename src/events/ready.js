@@ -10,7 +10,7 @@ module.exports = {
 
     // Zengin Discord Durumu
     client.user.setPresence({
-      activities: [{ name: '🎮 /yardim | Eğlence & Oyunlar', type: ActivityType.Playing }],
+      activities: [{ name: 'made by ygiido', type: ActivityType.Playing }],
       status: 'online'
     });
 
