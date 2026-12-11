@@ -34,8 +34,8 @@ client.commands = new Collection();
 loadEvents(client);
 client.slashCommandsArray = loadCommands(client);
 
-// Render & UptimeRobot için HTTP Sağlık Kontrolü (Keep-Alive) Sunucusu
-const PORT = Number(process.env.PORT) || 3000;
+// HTTP Sağlık Kontrolü Sunucusu (Port 3000 memur-husnu'ya ait, varsayılan 3001)
+const PORT = Number(process.env.PORT) || 3001;
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 

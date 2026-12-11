@@ -15,9 +15,9 @@ mongoose.connection.on('disconnected', () => {
 });
 
 async function connectDatabase() {
-  const uri = process.env.MONGODB_URI;
+  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
   if (!uri) {
-    throw new Error('MONGODB_URI tanımlanmadı. Lütfen .env veya Render Environment Variables ayarlarını kontrol edin.');
+    throw new Error('MONGO_URI tanımlanmadı. Lütfen .env dosyasını kontrol edin.');
   }
 
   await mongoose.connect(uri, {
