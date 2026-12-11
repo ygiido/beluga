@@ -5,12 +5,12 @@ module.exports = {
   name: Events.ClientReady,
   once: true,
   async execute(client) {
-    console.log(`🤖 ${client.user.tag} başarıyla çevrimiçi oldu!`);
-    console.log(`🌐 Bulunulan Sunucu Sayısı: ${client.guilds.cache.size}`);
+    console.log(`🐋 ${client.user.tag} başarıyla çevrimiçi oldu!`);
+    console.log(`🌐 Sunucu Sayısı: ${client.guilds.cache.size}`);
 
-    // Bot durumu (Presence)
+    // Zengin Discord Durumu
     client.user.setPresence({
-      activities: [{ name: 'Sunucu Güvenliği & Denetim', type: ActivityType.Watching }],
+      activities: [{ name: '🎮 /yardim | Eğlence & Oyunlar', type: ActivityType.Playing }],
       status: 'online'
     });
 

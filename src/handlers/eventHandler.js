@@ -18,7 +18,7 @@ function loadEvents(client) {
     }
   }
 
-  console.log(`📡 [Events] ${eventFiles.length} adet olay başarıyla yüklendi.`);
+  console.log(`📡 [Events] ${eventFiles.length} adet olay dinleyicisi yüklendi.`);
 }
 
 module.exports = { loadEvents };

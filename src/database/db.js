@@ -1,13 +1,38 @@
-const Database = require('better-sqlite3');
-const path = require('path');
-const fs = require('fs');
+const mongoose = require('mongoose');
 
-const dbDir = path.join(__dirname, '../../data');
-if (!fs.existsSync(dbDir)) {
-  fs.mkdirSync(dbDir, { recursive: true });
+mongoose.set('strictQuery', true);
+
+mongoose.connection.on('connected', () => {
+  console.log('🍃 [MongoDB] Veritabanına başarıyla bağlanıldı.');
+});
+
+mongoose.connection.on('error', err => {
+  console.error('❌ [MongoDB] Bağlantı hatası:', err.message);
+});
+
+mongoose.connection.on('disconnected', () => {
+  console.warn('⚠️ [MongoDB] Bağlantı kesildi.');
+});
+
+async function connectDatabase() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error('MONGODB_URI tanımlanmadı. Lütfen .env veya Render Environment Variables ayarlarını kontrol edin.');
+  }
+
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 10000
+  });
+
+  return mongoose.connection;
 }
 
-const db = new Database(path.join(dbDir, 'beluga.sqlite'));
-db.pragma('journal_mode = WAL');
+function isDatabaseConnected() {
+  return mongoose.connection.readyState === 1;
+}
 
-module.exports = db;
+module.exports = {
+  mongoose,
+  connectDatabase,
+  isDatabaseConnected
+};
