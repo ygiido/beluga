@@ -6,7 +6,7 @@ const client = new Client({
 });
 
 client.once(Events.ClientReady, async readyClient => {
-  console.log(`🐋 ${readyClient.user.tag} çevrimiçi! (Sunucu sayısı: ${readyClient.guilds.cache.size})`);
+  console.log(`🤖 ${readyClient.user.tag} çevrimiçi! (Sunucu sayısı: ${readyClient.guilds.cache.size})`);
 
   // Oynuyor durumu
   readyClient.user.setPresence({
