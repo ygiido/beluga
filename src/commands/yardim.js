@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
-const { COLORS } = require('../config');
+const { COLORS, LIMITS } = require('../config');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -9,18 +9,20 @@ module.exports = {
   async execute(interaction) {
     const embed = new EmbedBuilder()
       .setColor(COLORS.PRIMARY)
-      .setTitle('📬 Rıfkı Abi • Profesyonel ModMail Rehberi')
+      .setTitle('📬 Rıfkı Abi • Ücretsiz Public ModMail Rehberi')
       .setDescription(
         'Üyeleriniz **Rıfkı Abi**\'ye DM attığında sunucunuzda otomatik özel bilet kanalı açılır. ' +
         'Bilet kanalında normal yazılan mesajlar **İç Not** olarak gizli kalır; üyeye yalnızca `/yanit`, `/s` veya butonlarla cevap gider.'
       )
       .addFields(
         {
-          name: '⚙️ Kurulum & Yönetim (Ücretsiz)',
+          name: '⚙️ Kurulum & Yönetim',
           value: [
-            '`/kurulum` — ModMail kategorisi, yetkili rolü ve log kanalını kurar',
-            '`/departman` — Destek departmanlarını yönetir (Free: 1 / 💎 Premium: 20)',
-            '`/sablon` — Hazır cevap şablonları (Free: 3 / 💎 Premium: 100)',
+            '`/kurulum` — ModMail kategorisi, yetkili rolü ve log kanalını tek komutla kurar',
+            `\`/departman\` — Destek departmanlarını yönetir (En fazla **${LIMITS.MAX_DEPARTMENTS}** departman)`,
+            `\`/sablon\` — Hazır cevap şablonlarını yönetir (En fazla **${LIMITS.MAX_SNIPPETS}** şablon)`,
+            '`/ayarlar` — Özel renk, karşılama/kapanış mesajı, oto-kapatma, SLA ve ⭐ CSAT anketi',
+            '`/rapor` — Yetkili performans karnesi, ortalama yanıt süresi ve memnuniyet puanları',
             '`/engel` — ModMail engelli kullanıcı yönetimi'
           ].join('\n'),
           inline: false
@@ -30,21 +32,12 @@ module.exports = {
           value: [
             '`/yanit [mesaj] [anonim]` — Üyeye normal veya anonim yanıt gönderir',
             '`/s [isim] [anonim]` — Kayıtlı hazır şablonu 1 saniyede gönderir',
-            '`/kapat [sebep]` — Bileti kapatır ve HTML transkripti log kanalına atar'
-          ].join('\n'),
-          inline: false
-        },
-        {
-          name: '💎 Premium Özellikler',
-          value: [
-            '`/ayarlar` — Özel renk, karşılama/kapanış mesajı, oto-kapatma, SLA, CSAT',
-            '`/rapor` — Yetkili performans karnesi, yanıt hızı ve ⭐ memnuniyet puanları',
-            '`/premium durum` / `/premium aktif [kod]` — Plan bilgisi ve aktivasyon'
+            '`/kapat [sebep]` — Bileti kapatır ve karanlık tema HTML transkripti log kanalına atar'
           ].join('\n'),
           inline: false
         }
       )
-      .setFooter({ text: 'Rıfkı Abi ModMail • made by ygiido' })
+      .setFooter({ text: 'Rıfkı Abi ModMail • %100 Ücretsiz • made by ygiido' })
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });

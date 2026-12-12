@@ -6,7 +6,6 @@ const {
 } = require('discord.js');
 const { GuildConfig, Ticket } = require('../database/models');
 const { COLORS } = require('../config');
-const { isGuildPremium } = require('../utils/premium');
 const { openTicket, relayUserMessage } = require('../utils/ticketManager');
 
 module.exports = {
@@ -123,7 +122,7 @@ module.exports = {
         return message.reply(`🚫 **${guild.name}** sunucusunun ModMail sisteminden engellendiniz.`).catch(() => null);
       }
 
-      const activeDepts = isGuildPremium(cfg) ? (cfg.departments || []) : (cfg.departments || []).slice(0, 1);
+      const activeDepts = cfg.departments || [];
 
       if (activeDepts.length > 1) {
         const deptSelect = new StringSelectMenuBuilder()

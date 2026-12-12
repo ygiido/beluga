@@ -5,13 +5,12 @@ const {
   MessageFlags
 } = require('discord.js');
 const { GuildConfig } = require('../database/models');
-const { COLORS } = require('../config');
-const { isGuildPremium, getGuildLimits } = require('../utils/premium');
+const { COLORS, LIMITS } = require('../config');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('sablon')
-    .setDescription('Hazır cevap şablonlarını (Snippets) yönetir (Ücretsiz: 3, 💎 Premium: 100).')
+    .setDescription(`Hazır cevap şablonlarını (Snippets) yönetir (En fazla ${LIMITS.MAX_SNIPPETS} şablon).`)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .addSubcommand(sub =>
       sub.setName('ekle')
@@ -40,8 +39,6 @@ module.exports = {
     }
 
     const sub = interaction.options.getSubcommand();
-    const limits = getGuildLimits(cfg);
-    const premium = isGuildPremium(cfg);
     const snippets = cfg.snippets || [];
 
     if (sub === 'liste') {
@@ -52,8 +49,8 @@ module.exports = {
       return interaction.reply({
         embeds: [
           new EmbedBuilder()
-            .setColor(premium ? COLORS.GOLD : COLORS.PRIMARY)
-            .setTitle(`⚡ Hazır Şablonlar (${snippets.length}/${limits.MAX_SNIPPETS})`)
+            .setColor(COLORS.PRIMARY)
+            .setTitle(`⚡ Hazır Şablonlar (${snippets.length}/${LIMITS.MAX_SNIPPETS})`)
             .setDescription(desc)
             .setFooter({ text: 'Bilet kanalında kullanmak için: /s [isim]' })
         ],
@@ -62,10 +59,9 @@ module.exports = {
     }
 
     if (sub === 'ekle') {
-      if (snippets.length >= limits.MAX_SNIPPETS) {
+      if (snippets.length >= LIMITS.MAX_SNIPPETS) {
         return interaction.reply({
-          content: `❌ Şablon limitinize ulaştınız (**${snippets.length}/${limits.MAX_SNIPPETS}**).` +
-            (!premium ? ' 100 şablona çıkarmak için **`/premium`** yükseltmesi yapabilirsiniz!' : ''),
+          content: `❌ En fazla **${LIMITS.MAX_SNIPPETS}** şablon ekleyebilirsiniz. Yeni eklemek için önce birini \`/sablon sil\` ile kaldırın.`,
           flags: MessageFlags.Ephemeral
         });
       }
@@ -83,7 +79,7 @@ module.exports = {
       );
 
       return interaction.reply({
-        content: `✅ Hazır şablon kaydedildi! Biletlerde \`/s ${name}\` ile anında gönderebilirsiniz.`,
+        content: `✅ Hazır şablon kaydedildi! Biletlerde \`/s ${name}\` ile anında gönderebilirsiniz. (${snippets.length + 1}/${LIMITS.MAX_SNIPPETS})`,
         flags: MessageFlags.Ephemeral
       });
     }

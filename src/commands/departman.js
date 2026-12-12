@@ -6,13 +6,12 @@ const {
   MessageFlags
 } = require('discord.js');
 const { GuildConfig } = require('../database/models');
-const { COLORS } = require('../config');
-const { isGuildPremium, getGuildLimits } = require('../utils/premium');
+const { COLORS, LIMITS } = require('../config');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('departman')
-    .setDescription('ModMail destek departmanlarını yönetir (Ücretsiz: 1, 💎 Premium: 20).')
+    .setDescription(`ModMail destek departmanlarını yönetir (En fazla ${LIMITS.MAX_DEPARTMENTS} departman).`)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub =>
       sub.setName('ekle')
@@ -48,11 +47,9 @@ module.exports = {
     }
 
     const sub = interaction.options.getSubcommand();
-    const limits = getGuildLimits(cfg);
-    const premium = isGuildPremium(cfg);
+    const depts = cfg.departments || [];
 
     if (sub === 'liste') {
-      const depts = cfg.departments || [];
       const desc = depts.length === 0
         ? 'Henüz özel departman eklenmemiş (varsayılan **Genel Destek** aktif).'
         : depts.map((d, i) =>
@@ -64,21 +61,18 @@ module.exports = {
       return interaction.reply({
         embeds: [
           new EmbedBuilder()
-            .setColor(premium ? COLORS.GOLD : COLORS.PRIMARY)
-            .setTitle(`📂 Departmanlar (${depts.length}/${limits.MAX_DEPARTMENTS})`)
+            .setColor(COLORS.PRIMARY)
+            .setTitle(`📂 Departmanlar (${depts.length}/${LIMITS.MAX_DEPARTMENTS})`)
             .setDescription(desc)
-            .setFooter({ text: premium ? '💎 Premium Plan' : '🆓 Ücretsiz Plan (Daha fazlası için /premium)' })
         ],
         flags: MessageFlags.Ephemeral
       });
     }
 
     if (sub === 'ekle') {
-      const depts = cfg.departments || [];
-      if (depts.length >= limits.MAX_DEPARTMENTS) {
+      if (depts.length >= LIMITS.MAX_DEPARTMENTS) {
         return interaction.reply({
-          content: `❌ Departman limitinize ulaştınız (**${depts.length}/${limits.MAX_DEPARTMENTS}**).` +
-            (!premium ? ' Sınırsız/20 departman için **`/premium`** yükseltmesi yapabilirsiniz!' : ''),
+          content: `❌ En fazla **${LIMITS.MAX_DEPARTMENTS}** departman ekleyebilirsiniz. Yeni eklemek için önce birini \`/departman sil\` ile kaldırın.`,
           flags: MessageFlags.Ephemeral
         });
       }
@@ -111,16 +105,15 @@ module.exports = {
       );
 
       return interaction.reply({
-        content: `✅ ${emoji} **${name}** departmanı eklendi!`,
+        content: `✅ ${emoji} **${name}** departmanı eklendi! (${depts.length + 1}/${LIMITS.MAX_DEPARTMENTS})`,
         flags: MessageFlags.Ephemeral
       });
     }
 
     if (sub === 'sil') {
       const name = interaction.options.getString('isim').trim();
-      const before = (cfg.departments || []).length;
-      const filtered = (cfg.departments || []).filter(d => d.name.toLowerCase() !== name.toLowerCase());
-      if (filtered.length === before) {
+      const filtered = depts.filter(d => d.name.toLowerCase() !== name.toLowerCase());
+      if (filtered.length === depts.length) {
         return interaction.reply({ content: `❌ **${name}** adında bir departman bulunamadı.`, flags: MessageFlags.Ephemeral });
       }
 

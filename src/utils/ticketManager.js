@@ -8,8 +8,14 @@ const {
 } = require('discord.js');
 const { GuildConfig, Ticket } = require('../database/models');
 const { COLORS } = require('../config');
-const { isGuildPremium, getGuildColor } = require('./premium');
 const { buildTranscriptAttachment } = require('./transcript');
+
+function getGuildColor(guildConfig) {
+  if (guildConfig?.embedColor && /^#?[0-9A-Fa-f]{6}$/.test(guildConfig.embedColor)) {
+    return parseInt(guildConfig.embedColor.replace('#', ''), 16);
+  }
+  return COLORS.PRIMARY;
+}
 
 function buildControlPanel(ticketId, claimedBy = null) {
   return new ActionRowBuilder().addComponents(
@@ -151,7 +157,7 @@ async function openTicket({ client, guild, guildConfig, user, department, initia
       { name: '🏠 Sunucu Katılım', value: `${joinInfo}\nToplam Bilet: \`${pastTicketsCount}\``, inline: true },
       { name: '🏅 Roller', value: rolesInfo, inline: false }
     )
-    .setFooter({ text: isGuildPremium(updatedConfig) ? '💎 Rıfkı Abi ModMail Premium' : 'Rıfkı Abi ModMail' })
+    .setFooter({ text: 'Rıfkı Abi ModMail' })
     .setTimestamp();
 
   const pingContent = targetStaffRoleId ? `<@&${targetStaffRoleId}> yeni destek talebi açıldı!` : null;
@@ -162,9 +168,8 @@ async function openTicket({ client, guild, guildConfig, user, department, initia
   });
 
   // Kullanıcıya DM hoş geldin mesajı
-  const welcomeText = isGuildPremium(updatedConfig)
-    ? updatedConfig.welcomeMessage
-    : 'Merhaba! Destek talebiniz yetkililerimize iletildi. En kısa sürede yanıt vereceğiz.';
+  const welcomeText = updatedConfig.welcomeMessage ||
+    'Merhaba! Destek talebiniz yetkililerimize iletildi. En kısa sürede yanıt vereceğiz.';
 
   const userWelcomeEmbed = new EmbedBuilder()
     .setColor(color)
@@ -337,7 +342,6 @@ async function closeTicket({ client, ticket, guildConfig, closedByUser, reason =
 
   const guild = client.guilds.cache.get(ticket.guildId);
   const guildName = guild?.name || ticket.guildId;
-  const premium = isGuildPremium(guildConfig);
 
   // 1. HTML Transkript oluştur ve Log kanalına gönder
   if (guildConfig?.logChannelId) {
@@ -361,12 +365,11 @@ async function closeTicket({ client, ticket, guildConfig, closedByUser, reason =
     }
   }
 
-  // 2. Kullanıcıya kapanış DM'i (+ Premium ise 5 yıldızlı CSAT memnuniyet anketi)
+  // 2. Kullanıcıya kapanış DM'i (+ açıksa 5 yıldızlı CSAT memnuniyet anketi)
   const recipient = await client.users.fetch(updatedTicket.userId).catch(() => null);
   if (recipient) {
-    const closeText = premium
-      ? guildConfig.closeMessage
-      : 'Destek talebiniz kapatıldı. Tekrar ihtiyacınız olursa buradan yazabilirsiniz.';
+    const closeText = guildConfig?.closeMessage ||
+      'Destek talebiniz kapatıldı. Tekrar ihtiyacınız olursa buradan yazabilirsiniz.';
 
     const closeEmbed = new EmbedBuilder()
       .setColor(COLORS.DANGER)
@@ -377,7 +380,7 @@ async function closeTicket({ client, ticket, guildConfig, closedByUser, reason =
 
     const dmPayload = { embeds: [closeEmbed] };
 
-    if (premium && guildConfig.csatEnabled) {
+    if (guildConfig?.csatEnabled !== false) {
       closeEmbed.addFields({
         name: '⭐ Destek Deneyiminizi Puanlayın',
         value: 'Aşağıdaki yıldızlardan birine tıklayarak aldığınız desteği değerlendirebilirsiniz:'
@@ -421,7 +424,7 @@ async function runBackgroundChecks(client) {
 
     for (const ticket of openTickets) {
       const cfg = configMap.get(ticket.guildId);
-      if (!cfg || !isGuildPremium(cfg)) continue;
+      if (!cfg) continue;
 
       // 1. SLA Alarmı (ilk yetkili yanıtı gecikirse)
       if (cfg.slaMinutes > 0 && !ticket.firstStaffReplyAt && !ticket.slaAlerted) {

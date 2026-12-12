@@ -96,7 +96,7 @@ module.exports = {
         { name: '🛡️ Yetkili Rolü', value: `<@&${staffRole.id}>`, inline: true },
         { name: '📜 Log & Transkript', value: `<#${logChannel.id}>`, inline: true }
       )
-      .setFooter({ text: 'Departmanlar için /departman • Hazır cevaplar için /sablon • Premium için /premium' })
+      .setFooter({ text: 'Departmanlar: /departman • Hazır cevaplar: /sablon • Özelleştirme: /ayarlar' })
       .setTimestamp();
 
     await interaction.editReply({ embeds: [embed] });

@@ -6,40 +6,39 @@ const {
 } = require('discord.js');
 const { GuildConfig } = require('../database/models');
 const { COLORS } = require('../config');
-const { isGuildPremium } = require('../utils/premium');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('ayarlar')
-    .setDescription('💎 Premium ModMail ayarlarını (renk, karşılama, otomatik kapatma, SLA, CSAT) yapılandırır.')
+    .setDescription('ModMail ayarlarını (renk, karşılama/kapanış mesajı, oto-kapatma, SLA, CSAT) yapılandırır.')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(opt =>
       opt.setName('renk')
-        .setDescription('💎 Özel embed HEX rengi (Örn: #FF5500)')
+        .setDescription('Özel embed HEX rengi (Örn: #5865F2)')
     )
     .addStringOption(opt =>
       opt.setName('karsilama-mesaji')
-        .setDescription('💎 Bilet açıldığında üyeye giden özel karşılama mesajı')
+        .setDescription('Bilet açıldığında üyeye giden karşılama mesajı')
     )
     .addStringOption(opt =>
       opt.setName('kapanis-mesaji')
-        .setDescription('💎 Bilet kapandığında üyeye giden özel kapanış mesajı')
+        .setDescription('Bilet kapandığında üyeye giden kapanış mesajı')
     )
     .addIntegerOption(opt =>
       opt.setName('oto-kapatma-saat')
-        .setDescription('💎 Hareketsiz biletlerin otomatik kapanma süresi (saat, 0 = kapalı)')
+        .setDescription('Hareketsiz biletlerin otomatik kapanma süresi (saat, 0 = kapalı)')
         .setMinValue(0)
         .setMaxValue(168)
     )
     .addIntegerOption(opt =>
       opt.setName('sla-dakika')
-        .setDescription('💎 Sahipsiz/yanıtsız bilet alarm süresi (dakika, 0 = kapalı)')
+        .setDescription('Yanıtsız bilet alarm süresi (dakika, 0 = kapalı)')
         .setMinValue(0)
         .setMaxValue(1440)
     )
     .addBooleanOption(opt =>
       opt.setName('memnuniyet-anketi')
-        .setDescription('💎 Bilet kapanışında 5 yıldızlı memnuniyet anketi (CSAT) gönderilsin mi?')
+        .setDescription('Bilet kapanışında 5 yıldızlı memnuniyet anketi (CSAT) gönderilsin mi?')
     ),
 
   async execute(interaction) {
@@ -50,21 +49,6 @@ module.exports = {
     const cfg = await GuildConfig.findOne({ guildId: interaction.guild.id }).lean();
     if (!cfg) {
       return interaction.reply({ content: '❌ Önce `/kurulum` komutuyla ModMail sistemini kurmalısınız.', flags: MessageFlags.Ephemeral });
-    }
-
-    if (!isGuildPremium(cfg)) {
-      return interaction.reply({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(COLORS.GOLD)
-            .setTitle('💎 Premium Özellik')
-            .setDescription(
-              'Özel marka rengi, karşılama/kapanış mesajları, otomatik kapatma, SLA alarmları ve 5 yıldızlı CSAT anketi **Rıfkı Abi Premium** özelliğidir.\n\n' +
-              'Detaylar ve aktivasyon için **`/premium`** komutunu kullanın.'
-            )
-        ],
-        flags: MessageFlags.Ephemeral
-      });
     }
 
     const updates = {};
@@ -96,8 +80,8 @@ module.exports = {
       : cfg;
 
     const embed = new EmbedBuilder()
-      .setColor(COLORS.GOLD)
-      .setTitle('💎 Premium ModMail Ayarları')
+      .setColor(COLORS.PRIMARY)
+      .setTitle('⚙️ Rıfkı Abi ModMail Ayarları')
       .addFields(
         { name: '🎨 Embed Rengi', value: `\`${updated.embedColor}\``, inline: true },
         { name: '⏱️ Otomatik Kapatma', value: updated.autoCloseHours > 0 ? `\`${updated.autoCloseHours} saat\`` : 'Kapalı', inline: true },

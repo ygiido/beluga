@@ -10,7 +10,6 @@ const {
 } = require('discord.js');
 const { GuildConfig, Ticket } = require('../database/models');
 const { COLORS } = require('../config');
-const { isGuildPremium } = require('../utils/premium');
 const {
   buildControlPanel,
   openTicket,
@@ -62,7 +61,7 @@ module.exports = {
           });
         }
 
-        const activeDepts = isGuildPremium(cfg) ? (cfg.departments || []) : (cfg.departments || []).slice(0, 1);
+        const activeDepts = cfg.departments || [];
         if (activeDepts.length > 1) {
           const deptSelect = new StringSelectMenuBuilder()
             .setCustomId(`mm_select_dept_${guild.id}_${interaction.user.id}`)

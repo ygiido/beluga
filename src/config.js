@@ -10,13 +10,7 @@ module.exports = {
     DARK: 0x2B2D31
   },
   LIMITS: {
-    FREE: {
-      MAX_DEPARTMENTS: 1,
-      MAX_SNIPPETS: 3
-    },
-    PREMIUM: {
-      MAX_DEPARTMENTS: 20,
-      MAX_SNIPPETS: 100
-    }
+    MAX_DEPARTMENTS: 3,
+    MAX_SNIPPETS: 3
   }
 };

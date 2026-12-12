@@ -6,12 +6,11 @@ const {
 } = require('discord.js');
 const { GuildConfig, Ticket } = require('../database/models');
 const { COLORS } = require('../config');
-const { isGuildPremium } = require('../utils/premium');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('rapor')
-    .setDescription('💎 Premium: Yetkili performans karnesi, ortalama yanıt süresi ve memnuniyet puanları.')
+    .setDescription('Yetkili performans karnesi, ortalama yanıt süresi ve memnuniyet puanlarını gösterir.')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   async execute(interaction) {
@@ -24,27 +23,11 @@ module.exports = {
       return interaction.reply({ content: '❌ Önce `/kurulum` yapmalısınız.', flags: MessageFlags.Ephemeral });
     }
 
-    if (!isGuildPremium(cfg)) {
-      return interaction.reply({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(COLORS.GOLD)
-            .setTitle('💎 Premium Özellik: Yetkili Performans Raporu')
-            .setDescription(
-              'Yetkili başına çözülen bilet sayısı, ortalama ilk yanıt süresi ve 5 yıldızlı memnuniyet ortalaması **Rıfkı Abi Premium** özelliğidir.\n\n' +
-              'Aktif etmek için **`/premium`** komutunu inceleyin.'
-            )
-        ],
-        flags: MessageFlags.Ephemeral
-      });
-    }
-
     const tickets = await Ticket.find({ guildId: interaction.guild.id }).lean();
     const total = tickets.length;
     const openCount = tickets.filter(t => t.status === 'open').length;
     const closedCount = total - openCount;
 
-    // Ortalama ilk yanıt süresi (dk)
     const responseTimes = tickets
       .filter(t => t.firstStaffReplyAt && t.createdAt)
       .map(t => (new Date(t.firstStaffReplyAt).getTime() - new Date(t.createdAt).getTime()) / 60000);
@@ -52,13 +35,11 @@ module.exports = {
       ? (responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length).toFixed(1)
       : 'Veri yok';
 
-    // Genel memnuniyet puanı
     const rated = tickets.filter(t => typeof t.rating === 'number');
     const avgRating = rated.length > 0
       ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(2)
       : 'Veri yok';
 
-    // Yetkili bazlı istatistik
     const staffMap = new Map();
     for (const t of tickets) {
       const staffId = t.claimedBy || t.closedBy;
@@ -82,7 +63,7 @@ module.exports = {
       });
 
     const embed = new EmbedBuilder()
-      .setColor(COLORS.GOLD)
+      .setColor(COLORS.PRIMARY)
       .setTitle(`📊 ${interaction.guild.name} • ModMail Performans Raporu`)
       .addFields(
         { name: '📬 Toplam Bilet', value: `\`${total}\` (Açık: \`${openCount}\` / Kapalı: \`${closedCount}\`)`, inline: true },
@@ -94,7 +75,7 @@ module.exports = {
           inline: false
         }
       )
-      .setFooter({ text: '💎 Rıfkı Abi ModMail Premium Analitik' })
+      .setFooter({ text: 'Rıfkı Abi ModMail Analitik' })
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });

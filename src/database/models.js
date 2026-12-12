@@ -30,10 +30,7 @@ const guildConfigSchema = new mongoose.Schema(
     staffRoleId: { type: String, default: null },
     ticketCounter: { type: Number, default: 0 },
 
-    // Premium durumu
-    premiumUntil: { type: Date, default: null },
-
-    // Premium ayarlar (branding, SLA, otomatik kapatma, CSAT)
+    // Özelleştirme ve otomasyon ayarları (herkes için ücretsiz)
     embedColor: { type: String, default: '#5865F2' },
     welcomeMessage: {
       type: String,
@@ -44,10 +41,10 @@ const guildConfigSchema = new mongoose.Schema(
       default: 'Destek talebiniz kapatıldı. Tekrar ihtiyacınız olursa buradan yazabilirsiniz.'
     },
     csatEnabled: { type: Boolean, default: true },
-    autoCloseHours: { type: Number, default: 0 }, // 0 = kapalı (Premium)
-    slaMinutes: { type: Number, default: 0 },     // 0 = kapalı (Premium)
+    autoCloseHours: { type: Number, default: 0 },
+    slaMinutes: { type: Number, default: 0 },
 
-    // Departmanlar, şablonlar ve engelli kullanıcılar
+    // Departmanlar (max 3), şablonlar (max 3) ve engelli kullanıcılar
     departments: { type: [departmentSchema], default: [] },
     snippets: { type: [snippetSchema], default: [] },
     blockedUsers: { type: [String], default: [] }
@@ -88,24 +85,10 @@ const ticketSchema = new mongoose.Schema(
   { versionKey: false, timestamps: true }
 );
 
-const licenseKeySchema = new mongoose.Schema(
-  {
-    code: { type: String, required: true, unique: true, index: true },
-    durationDays: { type: Number, required: true },
-    createdBy: { type: String, required: true },
-    redeemedByGuild: { type: String, default: null },
-    redeemedByUser: { type: String, default: null },
-    redeemedAt: { type: Date, default: null }
-  },
-  { versionKey: false, timestamps: true }
-);
-
 const GuildConfig = mongoose.models.GuildConfig || mongoose.model('GuildConfig', guildConfigSchema);
 const Ticket = mongoose.models.Ticket || mongoose.model('Ticket', ticketSchema);
-const LicenseKey = mongoose.models.LicenseKey || mongoose.model('LicenseKey', licenseKeySchema);
 
 module.exports = {
   GuildConfig,
-  Ticket,
-  LicenseKey
+  Ticket
 };
